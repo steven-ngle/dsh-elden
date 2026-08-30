@@ -1,0 +1,132 @@
+.dsh-elden {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.dsh-elden__veil {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 0.6vh);
+  transform: translateY(-50%);
+  height: 17.5vh;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(0, 0, 0, 0.65) 25%,
+    rgba(0, 0, 0, 0.65) 75%,
+    transparent
+  );
+  opacity: 0;
+  animation: dsh-elden-veil var(--dsh-elden-duration) ease-out forwards;
+}
+
+.dsh-elden__text {
+  position: relative;
+  margin: 0;
+  padding: 0 5vw;
+  /* Embedded Cormorant Garamond first, then the closest system fallbacks. */
+  font-family: 'Cormorant Subset', 'Cormorant Garamond', 'Adobe Garamond Pro',
+    'Garamond', 'Baskerville', 'Hoefler Text', 'Palatino', 'Times New Roman', serif;
+  font-weight: 500;
+  /* ~8.1% of the viewport height, like the game (88px at 1080p). The fit
+     variable shrinks it when the line would overflow the viewport. */
+  font-size: min(clamp(1.5rem, 8.1vh, 5.5rem), var(--dsh-elden-fit));
+  line-height: 1.1;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  /* Elden Ring barely tracks these lines (Dark Souls did). */
+  letter-spacing: var(--dsh-elden-track);
+  /* Compensates the trailing letter-space so the line is truly centred. */
+  text-indent: calc(var(--dsh-elden-track) / 2);
+  --dsh-elden-track: 0.015em;
+  color: var(--dsh-elden-color);
+  opacity: 0;
+}
+
+/* Inline-block so the fit pass can measure the actual text width. */
+.dsh-elden__glyphs {
+  display: inline-block;
+}
+
+/* The ghost: the same line again, scaled up from the centre and faint. The
+   middle letters hide behind the sharp copy, only the outermost ones show —
+   the doubled first and last letters from the game. */
+.dsh-elden__echo {
+  display: block;
+  position: absolute;
+  inset: 0; /* no extra padding here, or the copy ends up off-centre */
+  transform: scale(1.11, 1.055);
+  color: var(--dsh-elden-echo-color);
+  opacity: 0.18;
+  mix-blend-mode: screen;
+  filter: blur(0.5px);
+  pointer-events: none;
+}
+
+/* Death (YOU DIED style): dark red, no ghost, no glow, slow swell. */
+.dsh-elden--death {
+  --dsh-elden-color: #82101d;
+}
+.dsh-elden--death .dsh-elden__echo {
+  display: none;
+}
+.dsh-elden--death .dsh-elden__text {
+  animation: dsh-elden-text-death var(--dsh-elden-duration) linear forwards;
+}
+
+/* The gold pair differ only in hue. */
+.dsh-elden--triumph {
+  --dsh-elden-color: #dcaf2d;
+  --dsh-elden-echo-color: #ffd042;
+}
+.dsh-elden--grace {
+  --dsh-elden-color: #dc8738;
+  --dsh-elden-echo-color: #ed8c1d;
+}
+.dsh-elden--triumph .dsh-elden__text,
+.dsh-elden--grace .dsh-elden__text {
+  animation: dsh-elden-text-gold var(--dsh-elden-duration) ease-out forwards;
+}
+
+@keyframes dsh-elden-veil {
+  0%   { opacity: 0; }
+  14%  { opacity: 1; }
+  76%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Death: slow fade-in, and the text keeps growing until it is gone. */
+@keyframes dsh-elden-text-death {
+  0%   { opacity: 0; transform: scale(1); }
+  25%  { opacity: 1; }
+  78%  { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.045); }
+}
+
+/* Gold screens fade in faster and hold still. */
+@keyframes dsh-elden-text-gold {
+  0%   { opacity: 0; }
+  15%  { opacity: 1; }
+  76%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Reduced motion: keep the fade, drop the swell. */
+@media (prefers-reduced-motion: reduce) {
+  .dsh-elden--death .dsh-elden__text {
+    animation-name: dsh-elden-text-gold;
+  }
+}
+
+@media (max-width: 640px) {
+  .dsh-elden__text {
+    white-space: normal;
+  }
+}

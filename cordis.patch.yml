@@ -1,0 +1,4 @@
+# Mounts the host half; the client half is found via `dsh.client` in package.json.
+- insert:
+    - id: elden
+      name: 'dsh-elden'
