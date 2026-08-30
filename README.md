@@ -23,6 +23,12 @@ a free font, and there is no audio.
 ## Install
 
 ```sh
+dsh plugin --profile web add dsh-elden
+```
+
+Or from a local clone:
+
+```sh
 npm install
 npm run build
 dsh plugin --profile web add /absolute/path/to/dsh-elden
